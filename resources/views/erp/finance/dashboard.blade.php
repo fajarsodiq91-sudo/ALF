@@ -1,194 +1,129 @@
 <x-layouts.erp title="Finance Dashboard">
+    @php
+        $positiveTotal = $accountBalances->sum(fn ($a) => max(0, $a['balance']));
+        $txnStyles = [
+            'income' => ['label' => 'Income', 'badge' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'amount' => 'text-emerald-600', 'dot' => 'bg-emerald-500'],
+            'expense' => ['label' => 'Expense', 'badge' => 'bg-rose-50 text-rose-700 ring-rose-600/20', 'amount' => 'text-rose-600', 'dot' => 'bg-rose-500'],
+            'transfer' => ['label' => 'Transfer', 'badge' => 'bg-blue-50 text-blue-700 ring-blue-600/20', 'amount' => 'text-gray-700', 'dot' => 'bg-blue-500'],
+        ];
+        $barColors = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-violet-500', 'bg-rose-500', 'bg-cyan-500'];
+    @endphp
+
     <div class="max-w-7xl">
         <x-erp.flash />
 
-        <!-- Month Overview -->
-        <div class="mb-8">
-            <h2 class="text-lg font-semibold text-gray-900 mb-4">This Month ({{ now()->format('F Y') }})</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg p-6">
-                    <p class="text-sm font-medium text-gray-600">Income</p>
-                    <p class="mt-2 text-2xl font-bold text-gray-900">
-                        Rp {{ number_format($monthlyIncome, 2, ',', '.') }}
-                    </p>
-                </div>
+        <!-- Balance + This Month -->
+        <div class="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 p-6 text-white shadow-sm lg:row-span-2">
+                <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/5"></div>
+                <div class="pointer-events-none absolute -bottom-16 -right-4 h-48 w-48 rounded-full bg-white/5"></div>
 
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg p-6">
-                    <p class="text-sm font-medium text-gray-600">Expense</p>
-                    <p class="mt-2 text-2xl font-bold text-gray-900">
-                        Rp {{ number_format($monthlyExpense, 2, ',', '.') }}
-                    </p>
-                </div>
+                <p class="text-sm font-medium text-slate-300">Total Balance</p>
+                <p class="mt-2 text-3xl font-bold tracking-tight"><x-erp.money :amount="$totalBalance" /></p>
+                <p class="mt-1 text-xs text-slate-400">{{ $accountBalances->count() }} account(s) · per {{ now()->translatedFormat('d M Y') }}</p>
 
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg p-6">
-                    <p class="text-sm font-medium text-gray-600">Net</p>
-                    <p class="mt-2 text-2xl font-bold text-gray-900">
-                        Rp {{ number_format($monthlyNet, 2, ',', '.') }}
-                    </p>
+                <h3 class="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-400">Account Balances</h3>
+                @if ($accountBalances->isEmpty())
+                    <p class="mt-3 text-sm text-slate-400">No accounts</p>
+                @else
+                    <div class="mt-3 space-y-4">
+                        @foreach ($accountBalances as $account)
+                            @php $share = $positiveTotal > 0 ? max(0, $account['balance']) / $positiveTotal * 100 : 0; @endphp
+                            <div>
+                                <div class="flex items-baseline justify-between gap-3 text-sm">
+                                    <span class="truncate text-slate-200">{{ $account['name'] }}</span>
+                                    <x-erp.money :amount="$account['balance']" class="font-semibold" />
+                                </div>
+                                <div class="mt-1.5 h-1.5 rounded-full bg-white/10">
+                                    <div class="h-1.5 rounded-full {{ $barColors[$loop->index % count($barColors)] }}" style="width: {{ round($share, 1) }}%"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                <a href="{{ route('finance.reports.account-balances') }}" class="mt-6 inline-flex items-center text-sm font-medium text-slate-300 hover:text-white">View report →</a>
+            </div>
+
+            <div class="lg:col-span-2">
+                <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">This Month · {{ now()->format('F Y') }}</h2>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <x-erp.stat-card label="Income" :amount="$monthlyIncome" :previous="$lastMonthIncome" :previous-label="$lastMonth->format('M')" tone="income" icon="arrow-down" />
+                    <x-erp.stat-card label="Expense" :amount="$monthlyExpense" :previous="$lastMonthExpense" :previous-label="$lastMonth->format('M')" tone="expense" icon="arrow-up" :higher-is-better="false" />
+                    <x-erp.stat-card label="Net" :amount="$monthlyNet" :previous="$lastMonthNet" :previous-label="$lastMonth->format('M')" tone="neutral" icon="wallet" />
                 </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+                @foreach ([['Year to Date · ' . now()->year, $yearIncome, $yearExpense, $yearNet], ['All Time', $totalIncome, $totalExpense, $totalNet]] as [$title, $in, $out, $net])
+                    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                        <h3 class="text-sm font-medium text-gray-500">{{ $title }}</h3>
+                        <dl class="mt-3 space-y-2 text-sm">
+                            <div class="flex justify-between"><dt class="text-gray-600">Income</dt><dd class="font-semibold text-emerald-600"><x-erp.money :amount="$in" /></dd></div>
+                            <div class="flex justify-between"><dt class="text-gray-600">Expense</dt><dd class="font-semibold text-rose-600"><x-erp.money :amount="$out" /></dd></div>
+                            <div class="flex justify-between border-t border-gray-100 pt-2"><dt class="font-semibold text-gray-700">Net</dt><dd @class(['font-bold', 'text-emerald-600' => $net >= 0, 'text-rose-600' => $net < 0])><x-erp.money :amount="$net" /></dd></div>
+                        </dl>
+                    </div>
+                @endforeach
             </div>
         </div>
 
         <!-- Charts -->
         <div class="mb-8">
-            <h2 class="text-lg font-semibold text-gray-900 mb-4">Charts</h2>
-
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6 mb-4">
-                <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Cash Flow — Last 12 Months</h3>
+            <div class="mb-4 min-w-0 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                <h3 class="mb-4 text-sm font-semibold text-gray-700">Cash Flow — Last 12 Months</h3>
                 <div class="relative h-72">
                     <canvas id="cashFlowChart"></canvas>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-                    <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Expense by Category — {{ now()->year }}</h3>
-                    <div class="relative h-64">
-                        <canvas id="expenseCategoryChart"></canvas>
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                @foreach ([['expenseCategoryChart', 'Expense by Category — ' . now()->year], ['taxPaymentsChart', 'Tax Paid — Last 6 Months'], ['loansChart', 'Loans']] as [$chartId, $chartTitle])
+                    <div class="min-w-0 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                        <h3 class="mb-4 text-sm font-semibold text-gray-700">{{ $chartTitle }}</h3>
+                        <div class="relative h-64">
+                            <canvas id="{{ $chartId }}"></canvas>
+                        </div>
                     </div>
-                </div>
-
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-                    <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Tax Paid — Last 6 Months</h3>
-                    <div class="relative h-64">
-                        <canvas id="taxPaymentsChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-                    <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Loans</h3>
-                    <div class="relative h-64">
-                        <canvas id="loansChart"></canvas>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Left Column: Year & Total Metrics -->
-            <div class="lg:col-span-1 space-y-6">
-                <!-- Year-to-Date -->
-                <div>
-                    <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Year to Date</h3>
-                    <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg p-4 space-y-3">
-                        <div class="flex justify-between items-center py-2">
-                            <span class="text-sm text-gray-600">Income</span>
-                            <span class="font-semibold text-green-600">Rp {{ number_format($yearIncome, 2, ',', '.') }}</span>
-                        </div>
-                        <div class="flex justify-between items-center py-2">
-                            <span class="text-sm text-gray-600">Expense</span>
-                            <span class="font-semibold text-red-600">Rp {{ number_format($yearExpense, 2, ',', '.') }}</span>
-                        </div>
-                        <div class="border-t border-gray-200 pt-2 mt-2 flex justify-between items-center">
-                            <span class="text-sm font-semibold text-gray-700">Net</span>
-                            <span class="font-bold text-blue-600">Rp {{ number_format($yearNet, 2, ',', '.') }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- All Time -->
-                <div>
-                    <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">All Time</h3>
-                    <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg p-4 space-y-3">
-                        <div class="flex justify-between items-center py-2">
-                            <span class="text-sm text-gray-600">Total Income</span>
-                            <span class="font-semibold text-green-600">Rp {{ number_format($totalIncome, 2, ',', '.') }}</span>
-                        </div>
-                        <div class="flex justify-between items-center py-2">
-                            <span class="text-sm text-gray-600">Total Expense</span>
-                            <span class="font-semibold text-red-600">Rp {{ number_format($totalExpense, 2, ',', '.') }}</span>
-                        </div>
-                        <div class="border-t border-gray-200 pt-2 mt-2 flex justify-between items-center">
-                            <span class="text-sm font-semibold text-gray-700">Net</span>
-                            <span class="font-bold text-blue-600">Rp {{ number_format($totalNet, 2, ',', '.') }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Total Balance -->
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg p-6">
-                    <p class="text-sm font-medium text-gray-600 uppercase tracking-wide">Total Balance</p>
-                    <p class="mt-2 text-3xl font-bold text-gray-900">
-                        Rp {{ number_format($totalBalance, 2, ',', '.') }}
-                    </p>
-                </div>
+        <!-- Recent Transactions -->
+        <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+                <h3 class="font-semibold text-gray-900">Recent Transactions</h3>
+                <a href="{{ route('finance.transactions') }}" class="text-sm font-medium text-blue-600 hover:text-blue-700">View all →</a>
             </div>
 
-            <!-- Right Column: Recent Transactions & Account Balances -->
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Recent Transactions -->
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg overflow-hidden">
-                    <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-                        <h3 class="font-semibold text-gray-900">Recent Transactions</h3>
-                        <a href="{{ route('finance.transactions') }}" class="text-sm text-blue-600 hover:text-blue-700">View all →</a>
+            @if ($recentTransactions->isEmpty())
+                <div class="px-6 py-12 text-center">
+                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                     </div>
-
-                    @if ($recentTransactions->isEmpty())
-                        <div class="px-6 py-8 text-center text-gray-500">
-                            No transactions yet
-                        </div>
-                    @else
-                        <div class="divide-y divide-gray-200">
-                            @foreach ($recentTransactions as $txn)
-                                <div class="px-6 py-4 border-b border-gray-100 last:border-b-0">
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex-1">
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-xs font-semibold px-2 py-1 rounded bg-gray-100 text-gray-700">
-                                                    {{ ucfirst($txn['type']) }}
-                                                </span>
-                                                <div>
-                                                    <p class="text-sm font-medium text-gray-900">{{ $txn['description'] }}</p>
-                                                    <p class="text-xs text-gray-500">{{ $txn['number'] }} • {{ $txn['date']->format('M d, Y') }}</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <p class="text-sm font-semibold text-gray-900">
-                                            @if ($txn['type'] === 'income')
-                                                +Rp {{ number_format($txn['amount'], 0, ',', '.') }}
-                                            @elseif ($txn['type'] === 'expense')
-                                                -Rp {{ number_format($txn['amount'], 0, ',', '.') }}
-                                            @else
-                                                Rp {{ number_format($txn['amount'], 0, ',', '.') }}
-                                            @endif
-                                        </p>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
+                    <p class="mt-3 text-sm text-gray-500">No transactions yet</p>
                 </div>
-
-                <!-- Account Summary -->
-                <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg overflow-hidden">
-                    <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-                        <h3 class="font-semibold text-gray-900">Account Balances</h3>
-                        <a href="{{ route('finance.reports.account-balances') }}" class="text-sm text-blue-600 hover:text-blue-700">View report →</a>
-                    </div>
-
-                    @if ($accountBalances->isEmpty())
-                        <div class="px-6 py-8 text-center text-gray-500">
-                            No accounts
-                        </div>
-                    @else
-                        <div class="divide-y divide-gray-200">
-                            @foreach ($accountBalances as $account)
-                                <div class="px-6 py-4 hover:bg-gray-50 transition">
-                                    <div class="flex items-center justify-between">
-                                        <div>
-                                            <p class="text-sm font-medium text-gray-900">{{ $account['name'] }}</p>
-                                            <p class="text-xs text-gray-500">Opening: Rp {{ number_format($account['opening_balance'], 0, ',', '.') }}</p>
-                                        </div>
-                                        <p class="text-lg font-bold text-blue-600">
-                                            Rp {{ number_format($account['balance'], 0, ',', '.') }}
-                                        </p>
-                                    </div>
+            @else
+                <ul class="divide-y divide-gray-100">
+                    @foreach ($recentTransactions as $txn)
+                        @php $style = $txnStyles[$txn['type']]; @endphp
+                        <li class="flex items-center gap-4 px-6 py-3.5 hover:bg-gray-50">
+                            <span class="h-2 w-2 shrink-0 rounded-full {{ $style['dot'] }}"></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="truncate text-sm font-medium text-gray-900">{{ $txn['description'] }}</p>
+                                    <span class="rounded-md px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset {{ $style['badge'] }}">{{ $style['label'] }}</span>
+                                    @if ($txn['auto'] ?? false)
+                                        <span class="rounded-md bg-gray-100 px-1.5 py-0.5 text-[11px] font-semibold text-gray-600" title="Recorded automatically">Auto</span>
+                                    @endif
                                 </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            </div>
+                                <p class="mt-0.5 text-xs text-gray-500">{{ $txn['date']->format('d M Y') }} · {{ $txn['number'] }}{{ $txn['account'] ? " · {$txn['account']}" : '' }}</p>
+                            </div>
+                            <x-erp.money :amount="$txn['type'] === 'expense' ? -$txn['amount'] : $txn['amount']" :sign="$txn['type'] === 'income'" class="text-sm font-semibold {{ $style['amount'] }}" />
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
     </div>
 

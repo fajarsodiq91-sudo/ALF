@@ -32,6 +32,16 @@ class DashboardController extends Controller
 
         $monthlyNet = $monthlyIncome - $monthlyExpense;
 
+        // Previous month, for the month-over-month comparison on the summary cards
+        $lastMonth = now()->startOfMonth()->subMonth();
+        $lastMonthIncome = IncomeTransaction::whereYear('transaction_date', $lastMonth->year)
+            ->whereMonth('transaction_date', $lastMonth->month)
+            ->sum('amount');
+        $lastMonthExpense = ExpenseTransaction::whereYear('transaction_date', $lastMonth->year)
+            ->whereMonth('transaction_date', $lastMonth->month)
+            ->sum('amount');
+        $lastMonthNet = $lastMonthIncome - $lastMonthExpense;
+
         // Year-to-date metrics
         $yearIncome = IncomeTransaction::whereYear('transaction_date', $currentYear)->sum('amount');
         $yearExpense = ExpenseTransaction::whereYear('transaction_date', $currentYear)->sum('amount');
@@ -73,6 +83,7 @@ class DashboardController extends Controller
                 'description' => $t->payee,
                 'amount' => $t->amount,
                 'account' => $t->account?->name,
+                'auto' => $t->payment_method === 'Monthly Bank Fee',
             ]);
 
         $recentTransfer = Transfer::query()
@@ -108,6 +119,10 @@ class DashboardController extends Controller
             'monthlyIncome',
             'monthlyExpense',
             'monthlyNet',
+            'lastMonth',
+            'lastMonthIncome',
+            'lastMonthExpense',
+            'lastMonthNet',
             'yearIncome',
             'yearExpense',
             'yearNet',
@@ -252,6 +267,7 @@ class DashboardController extends Controller
 
                 return [
                     'name' => $account->name,
+                    'type' => $account->account_type,
                     'opening_balance' => $account->opening_balance,
                     'balance' => $balance,
                 ];
