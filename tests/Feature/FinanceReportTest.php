@@ -132,7 +132,7 @@ class FinanceReportTest extends TestCase
         $response = $this->actingAs($this->financeUser())->get(route('finance.reports.monthly-flow'));
 
         $response->assertOk();
-        $response->assertSee('2025-09');
+        $response->assertSee('Sep 2025');
     }
 
     public function test_account_balances_report(): void

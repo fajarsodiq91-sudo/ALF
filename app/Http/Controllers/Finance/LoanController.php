@@ -26,7 +26,10 @@ class LoanController extends Controller
             ->latest('loan_date')
             ->paginate(20);
 
-        return view('erp.finance.loans.index', compact('loans', 'owedToOwner', 'owedByOwner'));
+        $openCount = $allLoans->reject(fn (Loan $l) => $l->isSettled())->count();
+        $settledCount = $allLoans->count() - $openCount;
+
+        return view('erp.finance.loans.index', compact('loans', 'owedToOwner', 'owedByOwner', 'openCount', 'settledCount'));
     }
 
     public function create(): View

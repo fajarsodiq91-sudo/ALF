@@ -7,24 +7,47 @@ use App\Http\Requests\Finance\StoreTaxPaymentRequest;
 use App\Http\Requests\Finance\UpdateTaxPaymentRequest;
 use App\Models\Category;
 use App\Models\ExpenseTransaction;
+use App\Models\Tax;
 use App\Models\TaxPayment;
 use App\Services\TransactionProof;
+use App\Support\FinancePeriod;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class TaxPaymentController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $this->authorize('finance.view');
 
-        $payments = TaxPayment::query()
+        $filters = [
+            'period' => FinancePeriod::fromRequest($request->query('period')),
+            'type' => array_key_exists($request->query('type'), Tax::SHORT_LABELS) ? $request->query('type') : null,
+        ];
+        [$from, $to] = FinancePeriod::range($filters['period']);
+
+        $filtered = fn () => TaxPayment::query()
+            ->when($from, fn ($q) => $q->whereBetween('payment_date', [$from->toDateString(), $to->toDateString()]))
+            ->when($filters['type'], fn ($q, string $type) => $q->where('tax_type', $type));
+
+        $payments = $filtered()
             ->with(['account', 'createdBy'])
             ->latest('payment_date')
-            ->paginate(20);
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('erp.finance.tax-payments.index', compact('payments'));
+        $byType = $filtered()->selectRaw('tax_type, SUM(amount) as total')->groupBy('tax_type')->pluck('total', 'tax_type');
+
+        return view('erp.finance.tax-payments.index', [
+            'payments' => $payments,
+            'filters' => $filters,
+            'periods' => FinancePeriod::OPTIONS,
+            'types' => Tax::SHORT_LABELS,
+            'byType' => collect(Tax::SHORT_LABELS)->map(fn ($label, $type) => (float) ($byType[$type] ?? 0)),
+        ]);
     }
 
     public function create(): View

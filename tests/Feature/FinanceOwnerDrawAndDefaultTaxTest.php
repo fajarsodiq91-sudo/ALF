@@ -159,9 +159,9 @@ class FinanceOwnerDrawAndDefaultTaxTest extends TestCase
 
         $this->get(route('finance.reports.tax-summary'))
             ->assertOk()
-            ->assertSee('Rp 50.000,00')
-            ->assertSee('Rp 20.000,00')
-            ->assertSee('Rp 30.000,00');
+            ->assertSee('Rp 50.000')
+            ->assertSee('Rp 20.000')
+            ->assertSee('Rp 30.000');
     }
 
     public function test_profit_loss_excludes_dividends_and_tax_payments_from_costs(): void

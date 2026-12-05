@@ -1,78 +1,79 @@
 <x-layouts.erp title="Loans">
-    <div class="max-w-6xl">
+    <div class="max-w-7xl">
         <x-erp.flash />
 
-        <div class="flex items-center justify-between mb-4">
-            <p class="text-sm text-gray-500">Interest-free loans between the owner and the company. Loans move cash between accounts but never count as income or expense.</p>
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <p class="max-w-3xl text-sm text-gray-500">Interest-free loans between the owner and the company. Loans move cash between accounts but never count as income or expense.</p>
             @can('finance.manage')
-                <a href="{{ route('finance.loans.create') }}" class="inline-flex items-center rounded-md bg-gradient-to-br from-brand-light to-brand-dark px-4 py-2 text-sm font-medium text-white hover:from-brand-dark hover:to-brand-dark shadow-sm hover:shadow-md hover:-translate-y-px active:translate-y-0 transition-all duration-150">
-                    Record Loan
-                </a>
+                @include('erp.finance._add-button', ['href' => route('finance.loans.create'), 'label' => 'Record Loan'])
             @endcan
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 p-5">
-                <p class="text-sm font-medium text-gray-600">Company owes the owner</p>
-                <p class="mt-2 text-2xl font-bold text-orange-600">Rp {{ number_format($owedToOwner, 2, ',', '.') }}</p>
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-gray-500">Company owes the owner</p>
+                <p class="mt-2 text-2xl font-bold text-orange-600"><x-erp.money :amount="$owedToOwner" /></p>
             </div>
-            <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 p-5">
-                <p class="text-sm font-medium text-gray-600">Owner owes the company</p>
-                <p class="mt-2 text-2xl font-bold text-blue-600">Rp {{ number_format($owedByOwner, 2, ',', '.') }}</p>
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-gray-500">Owner owes the company</p>
+                <p class="mt-2 text-2xl font-bold text-blue-600"><x-erp.money :amount="$owedByOwner" /></p>
+            </div>
+            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <p class="text-sm font-medium text-gray-500">Open loans</p>
+                <p class="mt-2 text-2xl font-bold text-gray-900">{{ $openCount }}</p>
+                <p class="text-xs text-gray-500">{{ $settledCount }} settled</p>
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 text-sm">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">Loan #</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">Date</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">Direction</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">Party</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">Account</th>
-                        <th class="px-4 py-3 text-right font-medium text-gray-500">Amount</th>
-                        <th class="px-4 py-3 text-right font-medium text-gray-500">Outstanding</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">Proof</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-500">Status</th>
-                        <th class="px-4 py-3 text-right font-medium text-gray-500"></th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @forelse ($loans as $loan)
-                        <tr>
-                            <td class="px-4 py-3 font-mono text-gray-600">{{ $loan->loan_number }}</td>
-                            <td class="px-4 py-3 text-gray-500">{{ $loan->loan_date->format('Y-m-d') }}</td>
-                            <td class="px-4 py-3 text-gray-800">{{ \App\Models\Loan::DIRECTIONS[$loan->direction] }}</td>
-                            <td class="px-4 py-3 text-gray-800">{{ $loan->party_name }}</td>
-                            <td class="px-4 py-3 text-gray-500">{{ $loan->account->name }}</td>
-                            <td class="px-4 py-3 text-right text-gray-700">Rp {{ number_format($loan->amount, 0, ',', '.') }}</td>
-                            <td class="px-4 py-3 text-right font-medium text-gray-900">Rp {{ number_format($loan->outstandingAmount(), 0, ',', '.') }}</td>
-                            <td class="px-4 py-3"><x-finance.proof-links :record="$loan" /></td>
-                            <td class="px-4 py-3">
-                                @if ($loan->isSettled())
-                                    <span class="inline-flex rounded-full bg-green-100 text-green-700 px-2 py-0.5 text-xs">Settled</span>
-                                @else
-                                    <span class="inline-flex rounded-full bg-amber-100 text-amber-700 px-2 py-0.5 text-xs">Open</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 text-right">
-                                <a href="{{ route('finance.loans.show', $loan) }}" class="text-brand hover:text-brand-dark font-medium">Details</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="10" class="px-4 py-6 text-center text-gray-400">No loans recorded yet.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        @if ($loans->hasPages())
-            <div class="mt-4">
-                {{ $loans->links() }}
+        @if ($loans->isEmpty())
+            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+                <p class="text-sm font-medium text-gray-700">No loans recorded yet.</p>
+                @can('finance.manage')
+                    <a href="{{ route('finance.loans.create') }}" class="mt-2 inline-block text-sm font-medium text-blue-600 hover:text-blue-700">Record the first loan →</a>
+                @endcan
             </div>
+        @else
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                @foreach ($loans as $loan)
+                    @php
+                        $repaid = $loan->repaidAmount();
+                        $progress = $loan->amount > 0 ? min(100, $repaid / $loan->amount * 100) : 0;
+                        $companyBorrows = $loan->direction === \App\Models\Loan::COMPANY_BORROWS;
+                    @endphp
+                    <a href="{{ route('finance.loans.show', $loan) }}" class="group block rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-gray-300 hover:shadow-md">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="truncate font-semibold text-gray-900 group-hover:text-brand">{{ $loan->party_name }}</p>
+                                <p class="text-xs text-gray-500">{{ $loan->loan_date->format('d M Y') }} · <span class="font-mono">{{ $loan->loan_number }}</span> · {{ $loan->account->name }}</p>
+                            </div>
+                            @if ($loan->isSettled())
+                                <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Settled</span>
+                            @else
+                                <span class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">Open</span>
+                            @endif
+                        </div>
+
+                        <span @class(['mt-3 inline-block rounded-md px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset', 'bg-orange-50 text-orange-700 ring-orange-600/20' => $companyBorrows, 'bg-blue-50 text-blue-700 ring-blue-600/20' => ! $companyBorrows])>{{ \App\Models\Loan::DIRECTIONS[$loan->direction] }}</span>
+
+                        <div class="mt-4 flex items-end justify-between gap-3">
+                            <div>
+                                <p class="text-xs text-gray-500">Outstanding</p>
+                                <p class="text-xl font-bold text-gray-900"><x-erp.money :amount="$loan->outstandingAmount()" /></p>
+                            </div>
+                            <p class="text-right text-xs text-gray-500">of <x-erp.money :amount="$loan->amount" class="font-medium text-gray-700" /></p>
+                        </div>
+
+                        <div class="mt-2 h-1.5 rounded-full bg-gray-100">
+                            <div class="h-1.5 rounded-full {{ $loan->isSettled() ? 'bg-emerald-500' : 'bg-amber-500' }}" style="width: {{ round($progress, 1) }}%"></div>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">{{ round($progress) }}% repaid</p>
+                    </a>
+                @endforeach
+            </div>
+
+            @if ($loans->hasPages())
+                <div class="mt-4">{{ $loans->links() }}</div>
+            @endif
         @endif
     </div>
 </x-layouts.erp>

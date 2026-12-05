@@ -105,8 +105,8 @@ class FinanceTaxTest extends TestCase
 
         $this->actingAs($this->user())->get(route('finance.reports.tax-summary'))
             ->assertOk()
-            ->assertSee('2026-09')
-            ->assertSee('70,00');
+            ->assertSee('Sep 2026')
+            ->assertSee('Rp 70');
     }
 
     public function test_tax_crud_and_delete_guard(): void
