@@ -15,7 +15,7 @@
                     $items = $categories->where('type', $type)->sortByDesc('year_total');
                     $max = $items->max('year_total') ?: 1;
                 @endphp
-                <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+                <section class="overflow-hidden soft-card">
                     <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
                         <h3 class="font-semibold text-gray-900">{{ $heading }}</h3>
                         <span class="text-xs text-gray-500">Total {{ now()->year }}</span>
@@ -36,8 +36,8 @@
                                             <span class="text-xs text-gray-400">· {{ $category->year_count }}×</span>
                                         </p>
                                     </div>
-                                    <div class="mt-1.5 h-1 rounded-full bg-gray-100">
-                                        <div class="h-1 rounded-full bg-{{ $color }}-500" style="width: {{ round($category->year_total / $max * 100, 1) }}%"></div>
+                                    <div class="mt-1.5 h-2 rounded-full bg-gray-100">
+                                        <div class="stripes h-2 rounded-full bg-{{ $color }}-500" style="width: {{ round($category->year_total / $max * 100, 1) }}%"></div>
                                     </div>
                                 </div>
                                 @can('finance.manage')

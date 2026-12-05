@@ -22,7 +22,7 @@
         </div>
 
         @if ($accounts->isEmpty())
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+            <div class="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                 <p class="text-sm font-medium text-gray-700">No accounts yet.</p>
                 @can('finance.manage')
                     <a href="{{ route('finance.accounts.create') }}" class="mt-2 inline-block text-sm font-medium text-blue-600 hover:text-blue-700">Add the first account →</a>
@@ -30,20 +30,20 @@
             </div>
         @else
             <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div class="rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 p-5 text-white shadow-sm">
-                    <p class="text-sm font-medium text-slate-300">Total balance · active accounts</p>
-                    <p class="mt-2 text-2xl font-bold"><x-erp.money :amount="$summary['total']" /></p>
+                <div class="insight-gradient rounded-3xl p-5 text-white shadow-sm">
+                    <p class="text-sm font-medium text-white/80">Total balance · active accounts</p>
+                    <p class="mt-2 text-3xl font-light tracking-tight"><x-erp.money :amount="$summary['total']" /></p>
                 </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="soft-card p-5">
                     <p class="text-sm font-medium text-gray-500">Accounts</p>
-                    <p class="mt-2 text-2xl font-bold text-gray-900">{{ $summary['active'] }} <span class="text-sm font-medium text-gray-500">active</span></p>
+                    <p class="mt-2 text-3xl font-light tracking-tight text-gray-900">{{ $summary['active'] }} <span class="text-sm font-medium text-gray-500">active</span></p>
                     @if ($summary['inactive'])
                         <p class="text-xs text-gray-500">{{ $summary['inactive'] }} inactive</p>
                     @endif
                 </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="soft-card p-5">
                     <p class="text-sm font-medium text-gray-500">Monthly bank admin fees</p>
-                    <p class="mt-2 text-2xl font-bold text-rose-600"><x-erp.money :amount="$summary['admin_fees']" /></p>
+                    <p class="mt-2 text-3xl font-light tracking-tight text-rose-600"><x-erp.money :amount="$summary['admin_fees']" /></p>
                     <p class="text-xs text-gray-500">Recorded automatically each month</p>
                 </div>
             </div>
@@ -51,7 +51,7 @@
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($accounts as $account)
                     @php $type = $types[$account->account_type] ?? $types['other']; @endphp
-                    <div @class(['flex flex-col rounded-xl border bg-white p-5 shadow-sm', 'border-gray-200' => $account->is_active, 'border-dashed border-gray-300 opacity-70' => ! $account->is_active])>
+                    <div @class(['soft-card flex flex-col p-5', 'opacity-60' => ! $account->is_active])>
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
                                 <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $type['class'] }}">
@@ -70,7 +70,7 @@
                         </div>
 
                         <p class="mt-5 text-xs font-medium text-gray-500">Current balance</p>
-                        <p @class(['text-2xl font-bold', 'text-gray-900' => $account->balance >= 0, 'text-rose-600' => $account->balance < 0])><x-erp.money :amount="$account->balance" /></p>
+                        <p @class(['text-3xl font-light tracking-tight', 'text-gray-900' => $account->balance >= 0, 'text-rose-600' => $account->balance < 0])><x-erp.money :amount="$account->balance" /></p>
 
                         <dl class="mt-4 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4 text-xs">
                             <div>

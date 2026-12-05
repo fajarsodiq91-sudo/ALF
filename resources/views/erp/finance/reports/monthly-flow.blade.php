@@ -5,7 +5,7 @@
         @include('erp.finance.reports._header', ['description' => 'Income vs expenses by month.'])
 
         @if ($data->isEmpty())
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center text-sm text-gray-500">No transactions</div>
+            <div class="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center text-sm text-gray-500">No transactions</div>
         @else
             @php
                 $rows = $data->sortByDesc('month')->values();
@@ -14,21 +14,21 @@
             @endphp
 
             <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="soft-card p-5">
                     <p class="text-sm font-medium text-gray-500">Total income</p>
-                    <p class="mt-2 text-2xl font-bold text-emerald-600"><x-erp.money :amount="$data->sum('income')" /></p>
+                    <p class="mt-2 text-3xl font-light tracking-tight text-emerald-600"><x-erp.money :amount="$data->sum('income')" /></p>
                 </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="soft-card p-5">
                     <p class="text-sm font-medium text-gray-500">Total expense</p>
-                    <p class="mt-2 text-2xl font-bold text-rose-600"><x-erp.money :amount="$data->sum('expense')" /></p>
+                    <p class="mt-2 text-3xl font-light tracking-tight text-rose-600"><x-erp.money :amount="$data->sum('expense')" /></p>
                 </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="soft-card p-5">
                     <p class="text-sm font-medium text-gray-500">Net · {{ $data->where('net', '>=', 0)->count() }} of {{ $data->count() }} months positive</p>
-                    <p @class(['mt-2 text-2xl font-bold', 'text-emerald-600' => $totalNet >= 0, 'text-rose-600' => $totalNet < 0])><x-erp.money :amount="$totalNet" /></p>
+                    <p @class(['mt-2 text-3xl font-light tracking-tight', 'text-emerald-600' => $totalNet >= 0, 'text-rose-600' => $totalNet < 0])><x-erp.money :amount="$totalNet" /></p>
                 </div>
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div class="overflow-x-auto soft-card">
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                         <tr>
@@ -45,8 +45,8 @@
                                 <td class="whitespace-nowrap px-5 py-3 font-medium text-gray-900">{{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $row['month'])->format('M Y') }}</td>
                                 <td class="hidden w-1/3 px-5 py-3 sm:table-cell">
                                     <div class="space-y-1">
-                                        <div class="h-1.5 rounded-full bg-emerald-500" style="width: {{ round($row['income'] / $peak * 100, 1) }}%"></div>
-                                        <div class="h-1.5 rounded-full bg-rose-500" style="width: {{ round($row['expense'] / $peak * 100, 1) }}%"></div>
+                                        <div class="stripes h-2 rounded-full bg-emerald-500" style="width: {{ round($row['income'] / $peak * 100, 1) }}%"></div>
+                                        <div class="stripes h-2 rounded-full bg-rose-500" style="width: {{ round($row['expense'] / $peak * 100, 1) }}%"></div>
                                     </div>
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3 text-right text-emerald-600"><x-erp.money :amount="$row['income']" /></td>

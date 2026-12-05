@@ -19,21 +19,21 @@
         <p class="mb-6 text-sm text-gray-500">Overview of income, expenses, and account balances.</p>
 
         <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Total Income</p>
-                <p class="mt-2 text-2xl font-bold text-emerald-600"><x-erp.money :amount="$incomeTotal" /></p>
+                <p class="mt-2 text-3xl font-light tracking-tight text-emerald-600"><x-erp.money :amount="$incomeTotal" /></p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Total Expense</p>
-                <p class="mt-2 text-2xl font-bold text-rose-600"><x-erp.money :amount="$expenseTotal" /></p>
+                <p class="mt-2 text-3xl font-light tracking-tight text-rose-600"><x-erp.money :amount="$expenseTotal" /></p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Net Income</p>
-                <p @class(['mt-2 text-2xl font-bold', 'text-emerald-600' => $netIncome >= 0, 'text-rose-600' => $netIncome < 0])><x-erp.money :amount="$netIncome" /></p>
+                <p @class(['mt-2 text-3xl font-light tracking-tight', 'text-emerald-600' => $netIncome >= 0, 'text-rose-600' => $netIncome < 0])><x-erp.money :amount="$netIncome" /></p>
             </div>
-            <div class="rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 p-5 text-white shadow-sm">
-                <p class="text-sm font-medium text-slate-300">Total Balance</p>
-                <p class="mt-2 text-2xl font-bold"><x-erp.money :amount="$totalBalance" /></p>
+            <div class="insight-gradient rounded-3xl p-5 text-white shadow-sm">
+                <p class="text-sm font-medium text-white/80">Total Balance</p>
+                <p class="mt-2 text-3xl font-light tracking-tight"><x-erp.money :amount="$totalBalance" /></p>
             </div>
         </div>
 
@@ -42,7 +42,7 @@
                 <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Reports</h2>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     @foreach ($reports as [$route, $title, $description, $iconClass, $icon])
-                        <a href="{{ route($route) }}" class="group flex items-start gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md">
+                        <a href="{{ route($route) }}" class="group flex items-start gap-4 soft-card p-5 transition hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-md">
                             <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $iconClass }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}" /></svg>
                             </span>
@@ -58,7 +58,7 @@
 
             <div>
                 <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">Account Balances</h2>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="soft-card p-5">
                     @forelse ($accountBalances as $account)
                         @php $share = $positiveTotal > 0 ? max(0, $account['balance']) / $positiveTotal * 100 : 0; @endphp
                         <div @class(['pt-4' => ! $loop->first])>
@@ -66,8 +66,8 @@
                                 <span class="truncate font-medium text-gray-700">{{ $account['account'] }}</span>
                                 <x-erp.money :amount="$account['balance']" @class(['font-semibold', 'text-gray-900' => $account['balance'] >= 0, 'text-rose-600' => $account['balance'] < 0]) />
                             </div>
-                            <div class="mt-1.5 h-1.5 rounded-full bg-gray-100">
-                                <div class="h-1.5 rounded-full {{ $barColors[$loop->index % count($barColors)] }}" style="width: {{ round($share, 1) }}%"></div>
+                            <div class="mt-1.5 h-2 rounded-full bg-gray-100">
+                                <div class="stripes h-2 rounded-full {{ $barColors[$loop->index % count($barColors)] }}" style="width: {{ round($share, 1) }}%"></div>
                             </div>
                         </div>
                     @empty

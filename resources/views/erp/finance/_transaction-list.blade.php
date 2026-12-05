@@ -33,15 +33,15 @@
 
     <!-- Summary -->
     <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div class="soft-card p-5">
             <p class="text-sm font-medium text-gray-500">Total {{ $noun }} · {{ $periodLabel }}</p>
-            <p class="mt-2 text-2xl font-bold {{ $amountClass }}"><x-erp.money :amount="$summary['total']" /></p>
+            <p class="mt-2 text-3xl font-light tracking-tight {{ $amountClass }}"><x-erp.money :amount="$summary['total']" /></p>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div class="soft-card p-5">
             <p class="text-sm font-medium text-gray-500">Transactions</p>
-            <p class="mt-2 text-2xl font-bold text-gray-900">{{ number_format($summary['count'], 0, ',', '.') }}</p>
+            <p class="mt-2 text-3xl font-light tracking-tight text-gray-900">{{ number_format($summary['count'], 0, ',', '.') }}</p>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div class="soft-card p-5">
             <p class="text-sm font-medium text-gray-500">Top category</p>
             @if ($summary['top_category'])
                 <p class="mt-2 truncate text-lg font-bold text-gray-900">{{ $summary['top_category'] }}</p>
@@ -81,7 +81,7 @@
     </form>
 
     @if ($transactions->isEmpty())
-        <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+        <div class="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
             <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full {{ $isIncome ? 'bg-emerald-50 text-emerald-500' : 'bg-rose-50 text-rose-500' }}">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $isIncome ? 'M19 14l-7 7m0 0l-7-7m7 7V3' : 'M5 10l7-7m0 0l7 7m-7-7v18' }}" /></svg>
             </div>
@@ -97,7 +97,7 @@
         </div>
     @else
         <!-- Desktop table -->
-        <div class="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block">
+        <div class="hidden overflow-x-auto soft-card md:block">
             <table class="min-w-full divide-y divide-gray-200 text-sm">
                 <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                     <tr>
@@ -157,7 +157,7 @@
         <!-- Mobile cards -->
         <ul class="space-y-3 md:hidden">
             @foreach ($transactions as $transaction)
-                <li class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <li class="soft-card p-4">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="truncate font-medium text-gray-900">{{ $isIncome ? $transaction->source : $transaction->payee }}</p>

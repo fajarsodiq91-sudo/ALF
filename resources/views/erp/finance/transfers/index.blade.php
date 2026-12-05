@@ -20,17 +20,17 @@
         </div>
 
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Total moved · {{ $periodLabel }}</p>
-                <p class="mt-2 text-2xl font-bold text-blue-600"><x-erp.money :amount="$summary['total']" /></p>
+                <p class="mt-2 text-3xl font-light tracking-tight text-blue-600"><x-erp.money :amount="$summary['total']" /></p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Transfers</p>
-                <p class="mt-2 text-2xl font-bold text-gray-900">{{ number_format($summary['count'], 0, ',', '.') }}</p>
+                <p class="mt-2 text-3xl font-light tracking-tight text-gray-900">{{ number_format($summary['count'], 0, ',', '.') }}</p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Admin fees paid</p>
-                <p @class(['mt-2 text-2xl font-bold', 'text-rose-600' => $summary['fees'] > 0, 'text-gray-400' => $summary['fees'] == 0])><x-erp.money :amount="$summary['fees']" /></p>
+                <p @class(['mt-2 text-3xl font-light tracking-tight', 'text-rose-600' => $summary['fees'] > 0, 'text-gray-400' => $summary['fees'] == 0])><x-erp.money :amount="$summary['fees']" /></p>
             </div>
         </div>
 
@@ -50,7 +50,7 @@
         </form>
 
         @if ($transfers->isEmpty())
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+            <div class="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-500">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
                 </div>
@@ -65,7 +65,7 @@
                 @endif
             </div>
         @else
-            <div class="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block">
+            <div class="hidden overflow-x-auto soft-card md:block">
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                         <tr>
@@ -111,7 +111,7 @@
 
             <ul class="space-y-3 md:hidden">
                 @foreach ($transfers as $transfer)
-                    <li class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                    <li class="soft-card p-4">
                         <div class="flex items-start justify-between gap-3">
                             <p class="min-w-0 text-sm font-medium text-gray-900">{{ $transfer->fromAccount->name }} <span class="text-blue-500">→</span> {{ $transfer->toAccount->name }}</p>
                             <x-erp.money :amount="$transfer->amount" class="font-semibold text-gray-900" />

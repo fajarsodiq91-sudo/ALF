@@ -25,7 +25,7 @@
             @endcan
         </div>
 
-        <div class="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="mb-6 overflow-hidden soft-card">
             <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">
                 <div>
                     <p class="text-lg font-semibold text-gray-900">{{ $loan->party_name }}</p>
@@ -42,19 +42,19 @@
             <div class="grid grid-cols-1 gap-6 px-6 py-5 sm:grid-cols-3">
                 <div>
                     <p class="text-xs font-medium text-gray-500">Amount</p>
-                    <p class="mt-1 text-xl font-bold text-gray-900"><x-erp.money :amount="$loan->amount" /></p>
+                    <p class="mt-1 text-2xl font-light tracking-tight text-gray-900"><x-erp.money :amount="$loan->amount" /></p>
                 </div>
                 <div>
                     <p class="text-xs font-medium text-gray-500">Repaid</p>
-                    <p class="mt-1 text-xl font-bold text-emerald-600"><x-erp.money :amount="$repaid" /></p>
+                    <p class="mt-1 text-2xl font-light tracking-tight text-emerald-600"><x-erp.money :amount="$repaid" /></p>
                 </div>
                 <div>
                     <p class="text-xs font-medium text-gray-500">Outstanding</p>
-                    <p @class(['mt-1 text-xl font-bold', 'text-emerald-600' => $loan->isSettled(), 'text-orange-600' => ! $loan->isSettled()])><x-erp.money :amount="$loan->outstandingAmount()" /></p>
+                    <p @class(['mt-1 text-2xl font-light tracking-tight', 'text-emerald-600' => $loan->isSettled(), 'text-orange-600' => ! $loan->isSettled()])><x-erp.money :amount="$loan->outstandingAmount()" /></p>
                 </div>
                 <div class="sm:col-span-3">
-                    <div class="h-2 rounded-full bg-gray-100">
-                        <div class="h-2 rounded-full {{ $loan->isSettled() ? 'bg-emerald-500' : 'bg-amber-500' }}" style="width: {{ round($progress, 1) }}%"></div>
+                    <div class="h-2.5 rounded-full bg-gray-100">
+                        <div class="stripes h-2.5 rounded-full {{ $loan->isSettled() ? 'bg-emerald-500' : 'bg-amber-500' }}" style="width: {{ round($progress, 1) }}%"></div>
                     </div>
                     <p class="mt-1 text-xs text-gray-500">{{ round($progress) }}% repaid</p>
                 </div>
@@ -69,7 +69,7 @@
             @endif
         </div>
 
-        <div class="mb-6 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="mb-6 overflow-hidden soft-card">
             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
                 <h3 class="font-semibold text-gray-900">Repayments</h3>
                 <span class="text-xs text-gray-500">{{ $loan->repayments->count() }} payment(s)</span>
@@ -102,7 +102,7 @@
 
         @can('finance.manage')
             @unless ($loan->isSettled())
-                <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                <div class="soft-card p-6">
                     <h3 class="mb-4 font-semibold text-gray-900">Record Repayment</h3>
                     <form action="{{ route('finance.loans.repayments.store', $loan) }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         @csrf

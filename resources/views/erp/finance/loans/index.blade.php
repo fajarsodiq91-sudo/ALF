@@ -10,23 +10,23 @@
         </div>
 
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Company owes the owner</p>
-                <p class="mt-2 text-2xl font-bold text-orange-600"><x-erp.money :amount="$owedToOwner" /></p>
+                <p class="mt-2 text-3xl font-light tracking-tight text-orange-600"><x-erp.money :amount="$owedToOwner" /></p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Owner owes the company</p>
-                <p class="mt-2 text-2xl font-bold text-blue-600"><x-erp.money :amount="$owedByOwner" /></p>
+                <p class="mt-2 text-3xl font-light tracking-tight text-blue-600"><x-erp.money :amount="$owedByOwner" /></p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Open loans</p>
-                <p class="mt-2 text-2xl font-bold text-gray-900">{{ $openCount }}</p>
+                <p class="mt-2 text-3xl font-light tracking-tight text-gray-900">{{ $openCount }}</p>
                 <p class="text-xs text-gray-500">{{ $settledCount }} settled</p>
             </div>
         </div>
 
         @if ($loans->isEmpty())
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+            <div class="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                 <p class="text-sm font-medium text-gray-700">No loans recorded yet.</p>
                 @can('finance.manage')
                     <a href="{{ route('finance.loans.create') }}" class="mt-2 inline-block text-sm font-medium text-blue-600 hover:text-blue-700">Record the first loan →</a>
@@ -40,7 +40,7 @@
                         $progress = $loan->amount > 0 ? min(100, $repaid / $loan->amount * 100) : 0;
                         $companyBorrows = $loan->direction === \App\Models\Loan::COMPANY_BORROWS;
                     @endphp
-                    <a href="{{ route('finance.loans.show', $loan) }}" class="group block rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-gray-300 hover:shadow-md">
+                    <a href="{{ route('finance.loans.show', $loan) }}" class="group block soft-card p-5 transition hover:border-gray-300 hover:shadow-md">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="truncate font-semibold text-gray-900 group-hover:text-brand">{{ $loan->party_name }}</p>
@@ -58,13 +58,13 @@
                         <div class="mt-4 flex items-end justify-between gap-3">
                             <div>
                                 <p class="text-xs text-gray-500">Outstanding</p>
-                                <p class="text-xl font-bold text-gray-900"><x-erp.money :amount="$loan->outstandingAmount()" /></p>
+                                <p class="text-2xl font-light tracking-tight text-gray-900"><x-erp.money :amount="$loan->outstandingAmount()" /></p>
                             </div>
                             <p class="text-right text-xs text-gray-500">of <x-erp.money :amount="$loan->amount" class="font-medium text-gray-700" /></p>
                         </div>
 
-                        <div class="mt-2 h-1.5 rounded-full bg-gray-100">
-                            <div class="h-1.5 rounded-full {{ $loan->isSettled() ? 'bg-emerald-500' : 'bg-amber-500' }}" style="width: {{ round($progress, 1) }}%"></div>
+                        <div class="mt-2 h-2 rounded-full bg-gray-100">
+                            <div class="stripes h-2 rounded-full {{ $loan->isSettled() ? 'bg-emerald-500' : 'bg-amber-500' }}" style="width: {{ round($progress, 1) }}%"></div>
                         </div>
                         <p class="mt-1 text-xs text-gray-500">{{ round($progress) }}% repaid</p>
                     </a>

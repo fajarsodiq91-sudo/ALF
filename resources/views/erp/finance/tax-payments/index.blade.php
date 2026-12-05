@@ -18,9 +18,9 @@
 
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             @foreach ($byType as $type => $total)
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div class="soft-card p-5">
                     <p class="text-sm font-medium text-gray-500">{{ $types[$type] }} paid · {{ $periods[$filters['period']] }}</p>
-                    <p class="mt-2 text-2xl font-bold {{ $total > 0 ? ($typeClasses[$type] ?? 'text-gray-900') : 'text-gray-400' }}"><x-erp.money :amount="$total" /></p>
+                    <p class="mt-2 text-3xl font-light tracking-tight {{ $total > 0 ? ($typeClasses[$type] ?? 'text-gray-900') : 'text-gray-400' }}"><x-erp.money :amount="$total" /></p>
                 </div>
             @endforeach
         </div>
@@ -43,7 +43,7 @@
         </form>
 
         @if ($payments->isEmpty())
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+            <div class="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                 @if ($hasFilters)
                     <p class="text-sm font-medium text-gray-700">No tax payment matches these filters.</p>
                     <a href="{{ route($routeBase) }}" class="mt-2 inline-block text-sm font-medium text-blue-600 hover:text-blue-700">Clear filters</a>
@@ -52,7 +52,7 @@
                 @endif
             </div>
         @else
-            <div class="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block">
+            <div class="hidden overflow-x-auto soft-card md:block">
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                         <tr>
@@ -90,7 +90,7 @@
 
             <ul class="space-y-3 md:hidden">
                 @foreach ($payments as $payment)
-                    <li class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                    <li class="soft-card p-4">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="font-medium text-gray-900">{{ $types[$payment->tax_type] ?? $payment->tax_type }} · {{ \Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->period)->format('M Y') }}</p>

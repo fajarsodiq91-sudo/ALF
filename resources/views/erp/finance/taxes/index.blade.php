@@ -19,7 +19,7 @@
         </div>
 
         @if ($taxes->isEmpty())
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+            <div class="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                 <p class="text-sm font-medium text-gray-700">No taxes defined yet.</p>
                 @can('finance.manage')
                     <a href="{{ route('finance.taxes.create') }}" class="mt-2 inline-block text-sm font-medium text-blue-600 hover:text-blue-700">Add the first tax →</a>
@@ -36,7 +36,7 @@
                         </div>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             @foreach ($items as $tax)
-                                <div @class(['flex items-center gap-4 rounded-xl border bg-white p-4 shadow-sm', 'border-gray-200' => $tax->is_active, 'border-dashed border-gray-300 opacity-70' => ! $tax->is_active])>
+                                <div @class(['soft-card flex items-center gap-4 p-4', 'opacity-60' => ! $tax->is_active])>
                                     <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-lg font-bold {{ $style['class'] }}">{{ rtrim(rtrim($tax->rate, '0'), '.') }}%</span>
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate font-semibold text-gray-900">{{ $tax->name }}</p>

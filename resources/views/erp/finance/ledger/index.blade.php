@@ -23,21 +23,21 @@
         <p class="mb-6 text-sm text-gray-500">Combined view of all income, expense, transfer, and loan transactions.</p>
 
         <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Money in</p>
-                <p class="mt-2 text-xl font-bold text-emerald-600"><x-erp.money :amount="$summary['in']" /></p>
+                <p class="mt-2 text-2xl font-light tracking-tight text-emerald-600"><x-erp.money :amount="$summary['in']" /></p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Money out</p>
-                <p class="mt-2 text-xl font-bold text-rose-600"><x-erp.money :amount="$summary['out']" /></p>
+                <p class="mt-2 text-2xl font-light tracking-tight text-rose-600"><x-erp.money :amount="$summary['out']" /></p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Net</p>
-                <p @class(['mt-2 text-xl font-bold', 'text-emerald-600' => $summary['net'] >= 0, 'text-rose-600' => $summary['net'] < 0])><x-erp.money :amount="$summary['net']" /></p>
+                <p @class(['mt-2 text-2xl font-light tracking-tight', 'text-emerald-600' => $summary['net'] >= 0, 'text-rose-600' => $summary['net'] < 0])><x-erp.money :amount="$summary['net']" /></p>
             </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div class="soft-card p-5">
                 <p class="text-sm font-medium text-gray-500">Transactions</p>
-                <p class="mt-2 text-xl font-bold text-gray-900">{{ number_format($summary['count'], 0, ',', '.') }}</p>
+                <p class="mt-2 text-2xl font-light tracking-tight text-gray-900">{{ number_format($summary['count'], 0, ',', '.') }}</p>
             </div>
         </div>
 
@@ -66,7 +66,7 @@
         </form>
 
         @if ($transactions->isEmpty())
-            <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+            <div class="rounded-3xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
                 @if ($hasFilters)
                     <p class="text-sm font-medium text-gray-700">No transaction matches these filters.</p>
                     <a href="{{ route($routeBase) }}" class="mt-2 inline-block text-sm font-medium text-blue-600 hover:text-blue-700">Clear filters</a>
@@ -75,7 +75,7 @@
                 @endif
             </div>
         @else
-            <div class="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block">
+            <div class="hidden overflow-x-auto soft-card md:block">
                 <table class="min-w-full divide-y divide-gray-200 text-sm">
                     <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                         <tr>
@@ -115,7 +115,7 @@
                 </table>
             </div>
 
-            <ul class="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm md:hidden">
+            <ul class="divide-y divide-gray-100 overflow-hidden soft-card md:hidden">
                 @foreach ($transactions as $transaction)
                     <li class="flex items-center gap-3 px-4 py-3">
                         <span class="h-2 w-2 shrink-0 rounded-full {{ $typeStyles[$transaction['type']]['dot'] }}"></span>
