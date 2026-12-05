@@ -13,9 +13,20 @@ class AccountController extends Controller
 {
     public function index(): View
     {
-        $accounts = Account::orderBy('name')->get();
+        $accounts = Account::orderByDesc('is_active')->orderBy('name')->get()
+            ->each(fn (Account $account) => $account->balance = $account->currentBalance());
 
-        return view('erp.finance.accounts.index', ['accounts' => $accounts]);
+        $active = $accounts->where('is_active', true);
+
+        return view('erp.finance.accounts.index', [
+            'accounts' => $accounts,
+            'summary' => [
+                'total' => $active->sum('balance'),
+                'active' => $active->count(),
+                'inactive' => $accounts->count() - $active->count(),
+                'admin_fees' => (float) $active->sum('monthly_admin_fee'),
+            ],
+        ]);
     }
 
     public function create(): View

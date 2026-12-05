@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Finance\Concerns;
 
 use App\Models\Account;
 use App\Models\Category;
+use App\Support\FinancePeriod;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -13,20 +14,13 @@ use Illuminate\Http\Request;
  */
 trait ListsTransactions
 {
-    public const PERIODS = [
-        'this_month' => 'This month',
-        'last_month' => 'Last month',
-        'this_year' => 'This year',
-        'all' => 'All time',
-    ];
-
     /**
      * @param  class-string<Model>  $model
      */
     protected function transactionListData(Request $request, string $model, string $categoryType): array
     {
         $filters = [
-            'period' => array_key_exists($request->query('period'), self::PERIODS) ? $request->query('period') : 'all',
+            'period' => FinancePeriod::fromRequest($request->query('period')),
             'category' => $request->integer('category') ?: null,
             'account' => $request->integer('account') ?: null,
             'q' => trim((string) $request->query('q', '')),
@@ -59,7 +53,7 @@ trait ListsTransactions
             'transactions' => $transactions,
             'filters' => $filters,
             'summary' => $summary,
-            'periods' => self::PERIODS,
+            'periods' => FinancePeriod::OPTIONS,
             'categories' => Category::where('type', $categoryType)->orderBy('name')->get(['id', 'name']),
             'accounts' => Account::orderBy('name')->get(['id', 'name']),
         ];
@@ -67,12 +61,7 @@ trait ListsTransactions
 
     private function applyTransactionFilters(Builder $query, array $filters): Builder
     {
-        [$from, $to] = match ($filters['period']) {
-            'this_month' => [now()->startOfMonth(), now()->endOfMonth()],
-            'last_month' => [now()->subMonthNoOverflow()->startOfMonth(), now()->subMonthNoOverflow()->endOfMonth()],
-            'this_year' => [now()->startOfYear(), now()->endOfYear()],
-            default => [null, null],
-        };
+        [$from, $to] = FinancePeriod::range($filters['period']);
 
         return $query
             ->when($from, fn (Builder $q) => $q->whereBetween('transaction_date', [$from->toDateString(), $to->toDateString()]))

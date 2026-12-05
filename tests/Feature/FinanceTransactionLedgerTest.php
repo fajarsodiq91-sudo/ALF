@@ -87,7 +87,7 @@ class FinanceTransactionLedgerTest extends TestCase
         $response->assertOk();
         $response->assertSee('Expense');
         $response->assertSee('Office Supplies Vendor');
-        $response->assertSee('-Rp');
+        $response->assertSee('−Rp');
     }
 
     public function test_ledger_displays_transfer_transactions(): void
@@ -198,5 +198,30 @@ class FinanceTransactionLedgerTest extends TestCase
 
         $page2 = $this->actingAs($this->financeUser())->get(route('finance.transactions', ['page' => 2]));
         $page2->assertOk()->assertSee('Income no30')->assertDontSee('Income no01');
+    }
+
+    public function test_ledger_filters_by_type_period_and_search(): void
+    {
+        $account = Account::factory()->create();
+        IncomeTransaction::factory()->create(['account_id' => $account->id, 'source' => 'Recent Client', 'amount' => 3_000_000, 'transaction_date' => now()]);
+        IncomeTransaction::factory()->create(['account_id' => $account->id, 'source' => 'Ancient Client', 'transaction_date' => now()->subYears(2)]);
+        ExpenseTransaction::factory()->create(['account_id' => $account->id, 'payee' => 'Paper Vendor', 'amount' => 1_000_000, 'transaction_date' => now()]);
+
+        $user = $this->financeUser();
+
+        $this->actingAs($user)->get(route('finance.transactions', ['period' => 'this_month']))
+            ->assertOk()
+            ->assertSee('Recent Client')
+            ->assertSee('Paper Vendor')
+            ->assertDontSee('Ancient Client')
+            ->assertSee('Rp 2.000.000');
+
+        $this->actingAs($user)->get(route('finance.transactions', ['type' => 'expense']))
+            ->assertSee('Paper Vendor')
+            ->assertDontSee('Recent Client');
+
+        $this->actingAs($user)->get(route('finance.transactions', ['q' => 'ancient']))
+            ->assertSee('Ancient Client')
+            ->assertDontSee('Paper Vendor');
     }
 }

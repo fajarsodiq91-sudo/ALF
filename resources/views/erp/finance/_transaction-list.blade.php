@@ -57,16 +57,7 @@
 
     <!-- Filters -->
     <form method="GET" class="mb-4 flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 shadow-sm">
-            @foreach ($periods as $key => $label)
-                <a href="{{ route($routeBase, array_filter([...$filters, 'period' => $key === 'all' ? null : $key])) }}"
-                   @class(['rounded-md px-3 py-1.5 text-sm font-medium transition', 'bg-gray-900 text-white' => $filters['period'] === $key, 'text-gray-600 hover:bg-gray-100' => $filters['period'] !== $key])>{{ $label }}</a>
-            @endforeach
-        </div>
-
-        @if ($filters['period'] !== 'all')
-            <input type="hidden" name="period" value="{{ $filters['period'] }}">
-        @endif
+        @include('erp.finance._period-tabs', ['routeName' => $routeBase])
 
         <select name="category" onchange="this.form.submit()" class="rounded-lg border-gray-200 py-1.5 text-sm shadow-sm">
             <option value="">All categories</option>

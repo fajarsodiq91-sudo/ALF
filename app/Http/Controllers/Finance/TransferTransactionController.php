@@ -5,24 +5,51 @@ namespace App\Http\Controllers\Finance;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\StoreTransferTransactionRequest;
 use App\Http\Requests\Finance\UpdateTransferTransactionRequest;
+use App\Models\Account;
 use App\Models\Category;
 use App\Models\ExpenseTransaction;
 use App\Models\Transfer;
 use App\Services\TransactionProof;
+use App\Support\FinancePeriod;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TransferTransactionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('finance.manage');
 
-        $transfers = Transfer::query()
+        $filters = [
+            'period' => FinancePeriod::fromRequest($request->query('period')),
+            'account' => $request->integer('account') ?: null,
+        ];
+        [$from, $to] = FinancePeriod::range($filters['period']);
+
+        $filtered = fn () => Transfer::query()
+            ->when($from, fn ($q) => $q->whereBetween('transfer_date', [$from->toDateString(), $to->toDateString()]))
+            ->when($filters['account'], fn ($q, int $id) => $q->where(fn ($w) => $w->where('from_account_id', $id)->orWhere('to_account_id', $id)));
+
+        $transfers = $filtered()
             ->with(['fromAccount', 'toAccount', 'feeExpense', 'createdBy'])
             ->latest('transfer_date')
-            ->paginate(20);
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('erp.finance.transfers.index', compact('transfers'));
+        $summary = [
+            'total' => (float) $filtered()->sum('amount'),
+            'count' => $filtered()->count(),
+            'fees' => (float) ExpenseTransaction::whereIn('transfer_id', $filtered()->select('id'))->sum('amount'),
+        ];
+
+        return view('erp.finance.transfers.index', [
+            'transfers' => $transfers,
+            'filters' => $filters,
+            'summary' => $summary,
+            'periods' => FinancePeriod::OPTIONS,
+            'accounts' => Account::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     public function create()
