@@ -7,12 +7,26 @@ document.addEventListener("DOMContentLoaded", () => {
   initTestimonialSlider();
   initStatCounters();
   initHeaderScroll();
+  initIntro();
+  initNavIndicator();
 });
 
 function initLoader() {
   const loader = document.querySelector(".loader");
-  if (!loader) return;
-  window.addEventListener("load", () => loader.classList.add("is-hidden"));
+  const startIntro = () => document.documentElement.classList.add("is-intro");
+  if (!loader) {
+    startIntro();
+    return;
+  }
+  window.addEventListener("load", () => {
+    loader.classList.add("is-hidden");
+    startIntro();
+  });
+  // Never leave the page hidden if `load` is slow (e.g. a stalled image).
+  setTimeout(() => {
+    loader.classList.add("is-hidden");
+    startIntro();
+  }, 4000);
 }
 
 function initNavToggle() {
@@ -166,3 +180,89 @@ function initHeaderScroll() {
   window.addEventListener("scroll", update, { passive: true });
 }
 
+
+/*
+ * Hero intro: split the headline into letters and wrap short lines in masks,
+ * so the CSS can animate them in once <html> gets .is-intro.
+ */
+function initIntro() {
+  let letterIndex = 0;
+
+  document.querySelectorAll("[data-split-letters]").forEach((heading) => {
+    const text = heading.textContent.trim();
+    heading.setAttribute("aria-label", text);
+    heading.textContent = "";
+
+    text.split(/\s+/).forEach((word, w, words) => {
+      const wordEl = document.createElement("span");
+      wordEl.className = "split-word";
+      wordEl.setAttribute("aria-hidden", "true");
+      [...word].forEach((char) => {
+        const letter = document.createElement("span");
+        letter.className = "split-letter";
+        letter.style.setProperty("--i", letterIndex++);
+        letter.textContent = char;
+        wordEl.appendChild(letter);
+      });
+      heading.appendChild(wordEl);
+      if (w < words.length - 1) heading.appendChild(document.createTextNode(" "));
+    });
+  });
+
+  // Buttons and badges start once the headline has mostly landed.
+  const introEnd = 0.35 + letterIndex * 0.022 + 0.3;
+  document.documentElement.style.setProperty("--intro-end", `${introEnd}s`);
+
+  document.querySelectorAll("[data-mask-in]").forEach((el, i) => {
+    const inner = document.createElement("span");
+    inner.className = "mask-line__inner";
+    inner.style.setProperty("--delay", `${i === 0 ? 0.15 : introEnd - 0.25}s`);
+    while (el.firstChild) inner.appendChild(el.firstChild);
+    const mask = document.createElement("span");
+    mask.className = "mask-line";
+    mask.appendChild(inner);
+    el.appendChild(mask);
+  });
+
+  document.querySelectorAll("[data-intro] .hero__actions .btn, [data-intro] .hero__badges li").forEach((el) => {
+    const siblings = [...el.parentElement.children];
+    el.style.setProperty("--n", siblings.indexOf(el));
+  });
+}
+
+/* A line under the primary nav links that glides to whichever link is hovered. */
+function initNavIndicator() {
+  const nav = document.querySelector(".site-nav");
+  if (!nav) return;
+
+  const links = [...nav.querySelectorAll("a:not(.btn):not(.nav-staff)")];
+  if (!links.length) return;
+
+  const indicator = document.createElement("span");
+  indicator.className = "nav-indicator";
+  indicator.setAttribute("aria-hidden", "true");
+  nav.appendChild(indicator);
+
+  const current = links.find((a) => a.classList.contains("is-current"));
+
+  const moveTo = (link) => {
+    if (!link) {
+      indicator.style.opacity = "0";
+      return;
+    }
+    indicator.style.width = `${link.offsetWidth}px`;
+    indicator.style.transform = `translateX(${link.offsetLeft}px)`;
+    indicator.style.top = `${link.offsetTop + link.offsetHeight + 4}px`;
+    indicator.style.bottom = "auto";
+    indicator.style.opacity = "1";
+  };
+
+  links.forEach((link) => {
+    link.addEventListener("mouseenter", () => moveTo(link));
+    link.addEventListener("focus", () => moveTo(link));
+  });
+  nav.addEventListener("mouseleave", () => moveTo(current));
+  window.addEventListener("resize", () => moveTo(current));
+  // Fonts change link widths, so place it once they are ready.
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => moveTo(current));
+}

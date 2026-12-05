@@ -17,6 +17,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="icon" href="{{ SiteContent::image('global.favicon') }}" />
     {{-- ?v= changes whenever the file does, so the CDN (cached for 7 days) never serves a stale copy --}}
+    {{-- Lets the CSS hide intro elements only when JavaScript will animate them in --}}
+    <script>document.documentElement.classList.add('js-anim');</script>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}" />
   </head>
   <body>

@@ -8,10 +8,10 @@
 @section('content')
   <section class="hero" id="home">
     <div class="container hero__grid">
-      <div class="hero__content reveal">
-        <p class="eyebrow">{{ SiteContent::text('home.hero_eyebrow') }}</p>
-        <h1>{{ SiteContent::text('home.hero_title') }}</h1>
-        <p class="hero__text">{{ SiteContent::multiline('home.hero_text') }}</p>
+      <div class="hero__content" data-intro>
+        <p class="eyebrow" data-mask-in>{{ SiteContent::text('home.hero_eyebrow') }}</p>
+        <h1 data-split-letters>{{ SiteContent::text('home.hero_title') }}</h1>
+        <p class="hero__text" data-mask-in>{{ SiteContent::multiline('home.hero_text') }}</p>
         <div class="hero__actions">
           <a class="btn btn--primary" href="{{ route('contact') }}">{{ SiteContent::text('home.hero_primary_button') }} <span aria-hidden="true">&rarr;</span></a>
           <a class="btn btn--secondary" href="{{ route('services') }}">{{ SiteContent::text('home.hero_secondary_button') }}</a>
@@ -25,7 +25,8 @@
           @endforeach
         </ul>
       </div>
-      <div class="hero__visual reveal reveal--right">
+      <div class="hero__visual" data-intro-visual>
+        <div class="hero__blobs" aria-hidden="true"><span></span><span></span><span></span></div>
         <img src="{{ SiteContent::image('home.hero_image') }}" alt="{{ SiteContent::text('home.hero_image_alt') }}" fetchpriority="high" />
         @if ($programs->isNotEmpty())
           <a class="hero__float" href="#programs">
