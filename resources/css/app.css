@@ -217,3 +217,25 @@ table tbody tr:hover {
     from { transform: scaleX(1); }
     to { transform: scaleX(0); }
 }
+
+/* Diagonal-stripe fills for finance progress bars (hatched look). */
+.stripes {
+    background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.45) 0 2px, transparent 2px 6px);
+}
+
+/* Soft card surface used on the finance dashboard. */
+.soft-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+    border: 1px solid rgb(0 0 0 / 0.06);
+    border-radius: 1.5rem;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.08);
+}
+
+/* Grainy gradient used by the insight card. */
+.insight-gradient {
+    background:
+        radial-gradient(110% 80% at 100% 0%, #f97316 0%, #fdba74 25%, transparent 60%),
+        radial-gradient(70% 60% at 30% 30%, #fde68a 0%, transparent 70%),
+        radial-gradient(100% 80% at 0% 100%, #172554 0%, transparent 65%),
+        linear-gradient(165deg, #93c5fd 0%, #3b82f6 45%, #1e3a8a 100%);
+}

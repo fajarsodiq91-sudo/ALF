@@ -108,6 +108,19 @@ class DashboardController extends Controller
             ->take(10)
             ->values();
 
+        // Transactions per weekday this month, for the activity dot chart.
+        $monthDates = IncomeTransaction::whereYear('transaction_date', $currentYear)->whereMonth('transaction_date', $currentMonth)->pluck('transaction_date')
+            ->merge(ExpenseTransaction::whereYear('transaction_date', $currentYear)->whereMonth('transaction_date', $currentMonth)->pluck('transaction_date'));
+        $weekdayCounts = collect(range(1, 7))->mapWithKeys(fn ($d) => [$d => 0])
+            ->replace($monthDates->countBy(fn ($date) => Carbon::parse($date)->dayOfWeekIso))
+            ->sortKeys();
+        $activity = [
+            'count' => $monthDates->count(),
+            'last_count' => IncomeTransaction::whereYear('transaction_date', $lastMonth->year)->whereMonth('transaction_date', $lastMonth->month)->count()
+                + ExpenseTransaction::whereYear('transaction_date', $lastMonth->year)->whereMonth('transaction_date', $lastMonth->month)->count(),
+            'weekdays' => $weekdayCounts->values()->all(),
+        ];
+
         $charts = [
             'cashFlow' => $this->getCashFlowTrend(),
             'expenseByCategory' => $this->getExpenseByCategory($currentYear),
@@ -133,6 +146,7 @@ class DashboardController extends Controller
             'accountBalances',
             'recentTransactions',
             'charts',
+            'activity',
         ));
     }
 
