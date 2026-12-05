@@ -1778,7 +1778,7 @@ h1, h2, h3 {
 
 .split-letter { display: inline-block; }
 .js-anim .split-letter { transform: translateY(110%); }
-.js-anim.is-intro .split-letter {
+.js-anim.is-intro [data-split-letters] .split-letter {
   animation: intro-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(0.35s + var(--i) * 22ms);
 }
@@ -1787,7 +1787,7 @@ h1, h2, h3 {
 .mask-line { display: block; overflow: hidden; }
 .mask-line__inner { display: block; }
 .js-anim .mask-line__inner { transform: translateY(110%); }
-.js-anim.is-intro .mask-line__inner { animation: intro-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--delay, 0.2s); }
+.js-anim.is-intro [data-mask-in] .mask-line__inner { animation: intro-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--delay, 0.2s); }
 
 /* Buttons grow open from the left; badges fade up */
 .js-anim .hero__actions .btn { clip-path: inset(0 100% 0 0); }
@@ -1859,4 +1859,19 @@ h1, h2, h3 {
   .js-anim .hero__actions .btn { clip-path: none; animation: none !important; }
   .hero__blobs span { animation: none; }
   .nav-indicator { transition: none; }
+}
+
+/* Section headings: the same letter reveal, played when scrolled into view */
+.js-anim.is-intro [data-split-scroll].is-in .split-letter {
+  animation: intro-rise 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.1s + var(--i) * var(--stagger, 22ms));
+}
+
+.js-anim.is-intro [data-mask-scroll].is-in .mask-line__inner {
+  animation: intro-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-anim.is-intro [data-split-scroll].is-in .split-letter,
+  .js-anim.is-intro [data-mask-scroll].is-in .mask-line__inner { animation: none !important; }
 }

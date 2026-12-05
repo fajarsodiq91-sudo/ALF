@@ -189,24 +189,7 @@ function initIntro() {
   let letterIndex = 0;
 
   document.querySelectorAll("[data-split-letters]").forEach((heading) => {
-    const text = heading.textContent.trim();
-    heading.setAttribute("aria-label", text);
-    heading.textContent = "";
-
-    text.split(/\s+/).forEach((word, w, words) => {
-      const wordEl = document.createElement("span");
-      wordEl.className = "split-word";
-      wordEl.setAttribute("aria-hidden", "true");
-      [...word].forEach((char) => {
-        const letter = document.createElement("span");
-        letter.className = "split-letter";
-        letter.style.setProperty("--i", letterIndex++);
-        letter.textContent = char;
-        wordEl.appendChild(letter);
-      });
-      heading.appendChild(wordEl);
-      if (w < words.length - 1) heading.appendChild(document.createTextNode(" "));
-    });
+    letterIndex = splitLetters(heading, letterIndex);
   });
 
   // Buttons and badges start once the headline has mostly landed.
@@ -214,20 +197,95 @@ function initIntro() {
   document.documentElement.style.setProperty("--intro-end", `${introEnd}s`);
 
   document.querySelectorAll("[data-mask-in]").forEach((el, i) => {
-    const inner = document.createElement("span");
-    inner.className = "mask-line__inner";
-    inner.style.setProperty("--delay", `${i === 0 ? 0.15 : introEnd - 0.25}s`);
-    while (el.firstChild) inner.appendChild(el.firstChild);
-    const mask = document.createElement("span");
-    mask.className = "mask-line";
-    mask.appendChild(inner);
-    el.appendChild(mask);
+    wrapInMask(el).style.setProperty("--delay", `${i === 0 ? 0.15 : introEnd - 0.25}s`);
   });
 
   document.querySelectorAll("[data-intro] .hero__actions .btn, [data-intro] .hero__badges li").forEach((el) => {
     const siblings = [...el.parentElement.children];
     el.style.setProperty("--n", siblings.indexOf(el));
   });
+
+  initHeadingReveals();
+}
+
+/* Wrap each letter of an element's text in spans (grouped per word) so CSS can stagger them. */
+function splitLetters(heading, startIndex = 0) {
+  let index = startIndex;
+  const text = heading.textContent.trim().replace(/\s+/g, " ");
+  heading.setAttribute("aria-label", text);
+  heading.textContent = "";
+
+  text.split(" ").forEach((word, w, words) => {
+    const wordEl = document.createElement("span");
+    wordEl.className = "split-word";
+    wordEl.setAttribute("aria-hidden", "true");
+    [...word].forEach((char) => {
+      const letter = document.createElement("span");
+      letter.className = "split-letter";
+      letter.style.setProperty("--i", index++);
+      letter.textContent = char;
+      wordEl.appendChild(letter);
+    });
+    heading.appendChild(wordEl);
+    if (w < words.length - 1) heading.appendChild(document.createTextNode(" "));
+  });
+
+  return index;
+}
+
+/* Move an element's content into a mask so it can slide up from behind it. */
+function wrapInMask(el) {
+  const inner = document.createElement("span");
+  inner.className = "mask-line__inner";
+  while (el.firstChild) inner.appendChild(el.firstChild);
+  const mask = document.createElement("span");
+  mask.className = "mask-line";
+  mask.appendChild(inner);
+  el.appendChild(mask);
+  return inner;
+}
+
+/*
+ * Every other page heading (h1/h2 in <main>) gets the same letter reveal,
+ * played when it scrolls into view. Its eyebrow slides up just before it.
+ */
+function initHeadingReveals() {
+  const headings = [...document.querySelectorAll("main h1, main h2")].filter(
+    (h) => !h.hasAttribute("data-split-letters") && !h.closest("form") && h.textContent.trim().length <= 120
+  );
+  if (!headings.length) return;
+
+  headings.forEach((heading) => {
+    heading.setAttribute("data-split-scroll", "");
+    const letters = splitLetters(heading);
+    // Long headings speed up so the whole line still lands in about a second.
+    heading.style.setProperty("--stagger", `${Math.min(22, 900 / Math.max(letters, 1))}ms`);
+
+    const eyebrow = heading.previousElementSibling;
+    if (eyebrow && eyebrow.classList.contains("eyebrow") && !eyebrow.hasAttribute("data-mask-in")) {
+      eyebrow.setAttribute("data-mask-scroll", "");
+      wrapInMask(eyebrow);
+    }
+  });
+
+  const targets = document.querySelectorAll("[data-split-scroll], [data-mask-scroll]");
+  if (!("IntersectionObserver" in window)) {
+    targets.forEach((el) => el.classList.add("is-in"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.4 }
+  );
+  targets.forEach((el) => observer.observe(el));
 }
 
 /* A line under the primary nav links that glides to whichever link is hovered. */
