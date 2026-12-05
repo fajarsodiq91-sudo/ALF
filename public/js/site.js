@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initHeaderScroll();
   initIntro();
   initNavIndicator();
+  initCardTilt();
 });
 
 function initLoader() {
@@ -323,4 +324,37 @@ function initNavIndicator() {
   window.addEventListener("resize", () => moveTo(current));
   // Fonts change link widths, so place it once they are ready.
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => moveTo(current));
+}
+
+/* Cards lean a few degrees toward the pointer, with a highlight that follows it. */
+function initCardTilt() {
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!canHover || reduceMotion) return;
+
+  const maxTilt = 5; // degrees
+
+  document.querySelectorAll(".service-card, .training-card, .program-card").forEach((card) => {
+    card.setAttribute("data-tilt", "");
+    let frame = null;
+
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        card.classList.add("is-tilting");
+        card.style.setProperty("--mx", `${x * 100}%`);
+        card.style.setProperty("--my", `${y * 100}%`);
+        card.style.transform = `perspective(900px) translateY(-6px) rotateX(${(0.5 - y) * maxTilt}deg) rotateY(${(x - 0.5) * maxTilt}deg)`;
+      });
+    });
+
+    card.addEventListener("pointerleave", () => {
+      if (frame) cancelAnimationFrame(frame);
+      card.classList.remove("is-tilting");
+      card.style.transform = "";
+    });
+  });
 }

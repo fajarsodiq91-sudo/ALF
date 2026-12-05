@@ -38,7 +38,8 @@
     </div>
 
     @if ($stats->isNotEmpty())
-      <div class="container">
+      <div class="container hero-stats-wrap">
+        <div class="hero__blobs hero__blobs--stats" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="hero-stats reveal">
           @foreach ($stats as $stat)
             <div class="stat">
