@@ -13,7 +13,18 @@ class CategoryController extends Controller
 {
     public function index(): View
     {
-        $categories = Category::orderBy('type')->orderBy('name')->get();
+        $year = fn ($q) => $q->whereYear('transaction_date', now()->year);
+
+        // This year's total per category, so the list shows which categories matter.
+        $categories = Category::orderByDesc('is_active')->orderBy('name')
+            ->withSum(['incomeTransactions as income_total' => $year], 'amount')
+            ->withSum(['expenseTransactions as expense_total' => $year], 'amount')
+            ->withCount(['incomeTransactions as income_count' => $year, 'expenseTransactions as expense_count' => $year])
+            ->get()
+            ->each(function (Category $category) {
+                $category->year_total = (float) ($category->type === 'income' ? $category->income_total : $category->expense_total);
+                $category->year_count = $category->type === 'income' ? $category->income_count : $category->expense_count;
+            });
 
         return view('erp.finance.categories.index', ['categories' => $categories]);
     }

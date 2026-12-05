@@ -1,10 +1,8 @@
 <x-layouts.erp title="Add Category">
-    <div class="max-w-xl">
-        <div class="bg-white rounded-lg shadow-md border border-gray-200 transition-shadow duration-200 hover:shadow-lg p-6">
-            <form action="{{ route('finance.categories.store') }}" method="POST">
-                @csrf
-                @include('erp.finance.categories._form')
-            </form>
-        </div>
-    </div>
+    <x-finance.form-card :back="route('finance.categories')" title="Add Category" subtitle="Group income and expenses for reporting." tone="violet" icon="category">
+        <form action="{{ route('finance.categories.store') }}" method="POST">
+            @csrf
+            @include('erp.finance.categories._form')
+        </form>
+    </x-finance.form-card>
 </x-layouts.erp>

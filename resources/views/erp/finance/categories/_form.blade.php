@@ -4,14 +4,14 @@
     <div>
         <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
         <input type="text" name="name" id="name" value="{{ old('name', $category->name ?? '') }}" required
-               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand sm:text-sm">
+               class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand focus:ring-brand sm:text-sm">
         @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
     </div>
 
     <div>
         <label for="type" class="block text-sm font-medium text-gray-700">Type</label>
         <select name="type" id="type" required
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand sm:text-sm">
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand focus:ring-brand sm:text-sm">
             <option value="income" @selected(old('type', $category->type ?? '') === 'income')>Income</option>
             <option value="expense" @selected(old('type', $category->type ?? '') === 'expense')>Expense</option>
         </select>
@@ -29,14 +29,14 @@
     <div>
         <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
         <textarea name="description" id="description" rows="3"
-                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand focus:ring-brand sm:text-sm">{{ old('description', $category->description ?? '') }}</textarea>
+                  class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand focus:ring-brand sm:text-sm">{{ old('description', $category->description ?? '') }}</textarea>
         @error('description') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
     </div>
 </div>
 
-<div class="mt-6 flex items-center gap-3">
+<div class="-mx-6 -mb-6 mt-6 flex flex-row-reverse items-center gap-3 border-t border-gray-100 bg-gray-50 px-6 py-4">
     <button type="submit" class="inline-flex items-center rounded-md bg-gradient-to-br from-brand-light to-brand-dark px-4 py-2 text-sm font-medium text-white hover:from-brand-dark hover:to-brand-dark shadow-sm hover:shadow-md hover:-translate-y-px active:translate-y-0 transition-all duration-150">
         {{ $category ? 'Update Category' : 'Create Category' }}
     </button>
-    <a href="{{ route('finance.categories') }}" class="text-sm text-gray-500 hover:text-gray-700">Cancel</a>
+    <a href="{{ route('finance.categories') }}" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50">Cancel</a>
 </div>
