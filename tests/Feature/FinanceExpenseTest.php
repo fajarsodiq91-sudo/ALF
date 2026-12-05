@@ -202,4 +202,40 @@ class FinanceExpenseTest extends TestCase
         $transaction = ExpenseTransaction::latest()->first();
         $this->assertEquals($user->id, $transaction->created_by);
     }
+
+    public function test_expense_list_filters_by_period_category_and_search(): void
+    {
+        $account = Account::factory()->create();
+        $rent = Category::factory()->expense()->create(['name' => 'Office Rent']);
+        $other = Category::factory()->expense()->create(['name' => 'Supplies']);
+
+        ExpenseTransaction::factory()->create(['account_id' => $account->id, 'category_id' => $rent->id, 'payee' => 'Landlord Current', 'amount' => 5_000_000, 'transaction_date' => now()]);
+        ExpenseTransaction::factory()->create(['account_id' => $account->id, 'category_id' => $other->id, 'payee' => 'Stationery Shop', 'amount' => 250_000, 'transaction_date' => now()]);
+        ExpenseTransaction::factory()->create(['account_id' => $account->id, 'category_id' => $rent->id, 'payee' => 'Landlord Old', 'amount' => 4_000_000, 'transaction_date' => now()->subYears(2)]);
+
+        $user = $this->financeUser();
+
+        $this->actingAs($user)->get(route('finance.expenses', ['period' => 'this_month']))
+            ->assertOk()
+            ->assertSee('Landlord Current')
+            ->assertSee('Stationery Shop')
+            ->assertDontSee('Landlord Old')
+            ->assertSee('Rp 5.250.000');
+
+        $this->actingAs($user)->get(route('finance.expenses', ['category' => $rent->id]))
+            ->assertSee('Landlord Current')
+            ->assertSee('Landlord Old')
+            ->assertDontSee('Stationery Shop');
+
+        $this->actingAs($user)->get(route('finance.expenses', ['q' => 'stationery']))
+            ->assertSee('Stationery Shop')
+            ->assertDontSee('Landlord Current');
+    }
+
+    public function test_expense_list_shows_filtered_empty_state(): void
+    {
+        $this->actingAs($this->financeUser())->get(route('finance.expenses', ['q' => 'nothing-matches']))
+            ->assertOk()
+            ->assertSee('No expense matches these filters.');
+    }
 }

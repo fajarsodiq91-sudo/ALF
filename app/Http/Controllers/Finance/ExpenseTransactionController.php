@@ -3,24 +3,28 @@
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Finance\Concerns\ListsTransactions;
 use App\Http\Requests\Finance\StoreExpenseTransactionRequest;
 use App\Http\Requests\Finance\UpdateExpenseTransactionRequest;
 use App\Models\ExpenseTransaction;
 use App\Services\TaxCalculator;
 use App\Services\TransactionProof;
+use Illuminate\Http\Request;
 
 class ExpenseTransactionController extends Controller
 {
-    public function index()
+    use ListsTransactions;
+
+    public function index(Request $request)
     {
         $this->authorize('finance.manage');
 
-        $transactions = ExpenseTransaction::query()
-            ->with(['account', 'category', 'tax', 'createdBy'])
-            ->latest('transaction_date')
-            ->paginate(20);
+        return view('erp.finance.expenses.index', $this->transactionListData($request, ExpenseTransaction::class, 'expense'));
+    }
 
-        return view('erp.finance.expenses.index', compact('transactions'));
+    protected function transactionPartyColumn(): string
+    {
+        return 'payee';
     }
 
     public function create()

@@ -3,24 +3,28 @@
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Finance\Concerns\ListsTransactions;
 use App\Http\Requests\Finance\StoreIncomeTransactionRequest;
 use App\Http\Requests\Finance\UpdateIncomeTransactionRequest;
 use App\Models\IncomeTransaction;
 use App\Services\TaxCalculator;
 use App\Services\TransactionProof;
+use Illuminate\Http\Request;
 
 class IncomeTransactionController extends Controller
 {
-    public function index()
+    use ListsTransactions;
+
+    public function index(Request $request)
     {
         $this->authorize('finance.manage');
 
-        $transactions = IncomeTransaction::query()
-            ->with(['account', 'category', 'tax', 'createdBy'])
-            ->latest('transaction_date')
-            ->paginate(20);
+        return view('erp.finance.income.index', $this->transactionListData($request, IncomeTransaction::class, 'income'));
+    }
 
-        return view('erp.finance.income.index', compact('transactions'));
+    protected function transactionPartyColumn(): string
+    {
+        return 'source';
     }
 
     public function create()
