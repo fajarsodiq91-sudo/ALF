@@ -32,6 +32,7 @@ use App\Http\Controllers\Services\ServicePackageController;
 use App\Http\Controllers\Settings\AgreementController;
 use App\Http\Controllers\Settings\BlockedSlotController;
 use App\Http\Controllers\Settings\CertificateTemplateController;
+use App\Http\Controllers\Settings\EmailLogController;
 use App\Http\Controllers\Settings\MasterDataController;
 use App\Http\Controllers\Settings\OperatingHoursController;
 use App\Http\Controllers\Settings\RoleController;
@@ -353,6 +354,9 @@ Route::middleware(['auth', 'verified'])->prefix('erp')->group(function () {
             Route::get('certificate-templates/{certificate_template}/preview', [CertificateTemplateController::class, 'preview'])->name('certificate-templates.preview');
             Route::resource('certificate-templates', CertificateTemplateController::class)->except(['show'])->names('certificate-templates');
             Route::resource('tap-devices', TapDeviceController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['tap-devices' => 'tapDevice'])->names('tap-devices');
+            Route::get('email-logs', [EmailLogController::class, 'index'])->name('email-logs.index');
+            Route::get('email-logs/{emailLog}', [EmailLogController::class, 'show'])->name('email-logs.show');
+            Route::get('email-logs/{emailLog}/body', [EmailLogController::class, 'body'])->name('email-logs.body');
 
         });
     });
