@@ -4,18 +4,14 @@ namespace App\Services;
 
 use App\Mail\LeaveRequestReviewed;
 use App\Mail\ServiceOrderMail;
-use App\Mail\StaffMeetingSummary;
 use App\Mail\StaffRegistrationSubmitted;
 use App\Mail\StaffRescheduleRequested;
-use App\Mail\TrainerMeetingReminder;
 use App\Models\Customer;
 use App\Models\LeaveRequest;
 use App\Models\MeetingRescheduleRequest;
-use App\Models\TrainingSessionMeeting;
 use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Mail\Mailable;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -48,38 +44,6 @@ class StaffNotifier
     public static function rescheduleRequested(MeetingRescheduleRequest $rescheduleRequest): void
     {
         self::sendToUsersWith('training.manage', fn () => new StaffRescheduleRequested($rescheduleRequest), ['request_id' => $rescheduleRequest->id]);
-    }
-
-    /**
-     * One daily summary of the meetings happening today and tomorrow, for everyone who manages training.
-     *
-     * @param  Collection<int, TrainingSessionMeeting>  $today
-     * @param  Collection<int, TrainingSessionMeeting>  $tomorrow
-     */
-    public static function meetingSummary(Collection $today, Collection $tomorrow): void
-    {
-        self::sendToUsersWith('training.manage', fn () => new StaffMeetingSummary($today, $tomorrow), ['today' => $today->count(), 'tomorrow' => $tomorrow->count()]);
-    }
-
-    /** Reminds the session's trainer of a meeting; returns whether the email went out. */
-    public static function trainerMeetingReminder(TrainingSessionMeeting $meeting, bool $hourBefore): bool
-    {
-        $meeting->loadMissing('session.instructor');
-        $trainer = $meeting->session->instructor;
-
-        if (! $trainer?->email || $trainer->status === 'resigned') {
-            return false;
-        }
-
-        try {
-            Mail::to($trainer->email)->send(new TrainerMeetingReminder($trainer, $meeting, $hourBefore));
-
-            return true;
-        } catch (Throwable $exception) {
-            Log::error('Could not send the trainer meeting reminder.', ['meeting_id' => $meeting->id, 'employee_id' => $trainer->id, 'error' => $exception->getMessage()]);
-
-            return false;
-        }
     }
 
     /** Tells the employee how their leave request was decided; returns whether the email went out. */

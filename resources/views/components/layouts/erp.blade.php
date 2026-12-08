@@ -128,6 +128,7 @@
                                 <x-erp.nav-link :href="route('settings.system')" :active="request()->routeIs('settings.system*')" nested>System Settings</x-erp.nav-link>
                                 <x-erp.nav-link :href="route('settings.certificate-templates.index')" :active="request()->routeIs('settings.certificate-templates.*')" nested>Certificate Templates</x-erp.nav-link>
                                 <x-erp.nav-link :href="route('settings.tap-devices.index')" :active="request()->routeIs('settings.tap-devices.*')" nested>Tap Devices</x-erp.nav-link>
+                                <x-erp.nav-link :href="route('settings.upcoming-emails.index')" :active="request()->routeIs('settings.upcoming-emails.*')" nested>Upcoming Emails</x-erp.nav-link>
                                 <x-erp.nav-link :href="route('settings.email-logs.index')" :active="request()->routeIs('settings.email-logs.*')" nested>Email Log</x-erp.nav-link>
                             @endcan
                         </x-erp.nav-group>

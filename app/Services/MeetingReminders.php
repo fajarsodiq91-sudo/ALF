@@ -19,8 +19,9 @@ class MeetingReminders
         $meetings = self::upcoming()->whereDate('meeting_date', today()->addDay())->whereNull('day_before_reminded_at')->get();
 
         foreach ($meetings as $meeting) {
-            CustomerNotifier::meetingReminder($meeting, hourBefore: false);
-            StaffNotifier::trainerMeetingReminder($meeting, hourBefore: false);
+            foreach (ScheduledEmails::meetingReminders($meeting, hourBefore: false) as $email) {
+                ScheduledEmails::deliver($email);
+            }
             $meeting->forceFill(['day_before_reminded_at' => now()])->save();
         }
 
@@ -39,8 +40,9 @@ class MeetingReminders
             ->filter(fn (TrainingSessionMeeting $meeting) => $meeting->startsAt()->gt(now()) && $meeting->startsAt()->lte(now()->addHour()));
 
         foreach ($meetings as $meeting) {
-            CustomerNotifier::meetingReminder($meeting, hourBefore: true);
-            StaffNotifier::trainerMeetingReminder($meeting, hourBefore: true);
+            foreach (ScheduledEmails::meetingReminders($meeting, hourBefore: true) as $email) {
+                ScheduledEmails::deliver($email);
+            }
             $meeting->forceFill(['hour_before_reminded_at' => now()])->save();
         }
 
@@ -54,7 +56,7 @@ class MeetingReminders
         $tomorrow = self::onDate(today()->addDay());
 
         if ($today->isNotEmpty() || $tomorrow->isNotEmpty()) {
-            StaffNotifier::meetingSummary($today, $tomorrow);
+            ScheduledEmails::deliver(ScheduledEmails::staffSummary(today(), $today, $tomorrow));
         }
 
         return $today->count() + $tomorrow->count();

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Mail\PaymentInvoiceMail;
 use App\Mail\PaymentReceivedMail;
 use App\Models\TrainingSession;
 use App\Models\TrainingSessionPayment;
@@ -31,11 +30,9 @@ class PaymentInvoices
             return 0;
         }
 
-        try {
-            Mail::to($session->customer->email)->send(new PaymentInvoiceMail($due));
-        } catch (Throwable $exception) {
-            Log::error('Could not send the payment invoice.', ['payment_ids' => $due->modelKeys(), 'error' => $exception->getMessage()]);
+        $result = ScheduledEmails::deliver(ScheduledEmails::invoice($session, $due));
 
+        if (! in_array($result, [ScheduledEmails::SENT, ScheduledEmails::ALREADY_SENT], true)) {
             return 0;
         }
 
