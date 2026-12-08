@@ -14,7 +14,7 @@ class BlockedSlotController extends Controller
     {
         BlockedSlot::create($request->validated());
 
-        return back()->with('status', 'Slot blocked. It now shows as booked.');
+        return back()->with('toast', 'Slot blocked. It now shows as booked.');
     }
 
     public function destroy(BlockedSlot $blockedSlot): RedirectResponse
@@ -23,6 +23,6 @@ class BlockedSlotController extends Controller
 
         $blockedSlot->delete();
 
-        return back()->with('status', 'Slot is available again.');
+        return back()->with('toast', 'Slot is available again.');
     }
 }

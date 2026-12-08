@@ -1,4 +1,27 @@
-<nav class="lg:col-span-1 space-y-1">
+@php
+    $menu = ['Master data' => [], 'Website pages' => [], 'Website lists' => []];
+    foreach ($groups as $key => $definition) { $menu['Master data'][$key] = [$definition['label'], route('masterdata.index', ['group' => $key])]; }
+    $menu['Master data']['operating-hours'] = ['Operating Hours', route('masterdata.hours.edit')];
+    $menu['Master data']['agreement'] = ['Agreement', route('masterdata.agreement.edit')];
+    foreach (\App\Services\SiteContent::PAGES as $key => $definition) { $menu['Website pages']['site-page:'.$key] = [$definition['label'], route('masterdata.site.page.edit', $key)]; }
+    foreach (\App\Models\SiteItem::TYPES as $key => $definition) { $menu['Website lists']['site-list:'.$key] = [$definition['label'], route('masterdata.site.items.index', $key)]; }
+@endphp
+<div class="lg:col-span-1">
+    {{-- On phones the long list becomes one dropdown, so the page content starts right away. --}}
+    <label class="lg:hidden block">
+        <span class="sr-only">Master data section</span>
+        <select onchange="window.location = this.value" class="w-full rounded-md border-gray-300 bg-white text-sm font-medium text-gray-800 shadow-sm focus:border-brand focus:ring-brand">
+            @foreach ($menu as $heading => $items)
+                <optgroup label="{{ $heading }}">
+                    @foreach ($items as $key => [$label, $url])
+                        <option value="{{ $url }}" @selected($key === $active)>{{ $label }}</option>
+                    @endforeach
+                </optgroup>
+            @endforeach
+        </select>
+    </label>
+
+<nav class="hidden lg:block space-y-1">
     @foreach ($groups as $key => $definition)
         <a href="{{ route('masterdata.index', ['group' => $key]) }}"
            @class([
@@ -50,3 +73,4 @@
         </a>
     @endforeach
 </nav>
+</div>

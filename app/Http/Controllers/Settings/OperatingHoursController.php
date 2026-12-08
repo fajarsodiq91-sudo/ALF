@@ -29,6 +29,6 @@ class OperatingHoursController extends Controller
     {
         OperatingHours::save($request->input('hours', []), $request->boolean('enforced'));
 
-        return redirect()->route('masterdata.hours.edit')->with('status', 'Operating hours saved.');
+        return redirect()->route('masterdata.hours.edit')->with('toast', 'Operating hours saved.');
     }
 }

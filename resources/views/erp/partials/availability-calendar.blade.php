@@ -38,6 +38,10 @@
             weekStart: monday(start),
             selected: iso(start),
 
+            init() {
+                // Coming back from a block/free save: bring the calendar into view instead of the top of the page.
+                if (returnTo) { this.$el.style.scrollMarginTop = '8rem'; this.$nextTick(() => this.$el.scrollIntoView({ block: 'start' })); }
+            },
             setMode(m) {
                 this.mode = m;
                 try { localStorage.setItem('erp.calendarMode', m); } catch (e) {}
@@ -169,12 +173,12 @@
 <div x-data='availabilityCalendar(@json($booked), @json($blocks), @json($manage), @json($details), @json($pastMonths))'>
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-            <button type="button" @click="move(-1)" :disabled="!canPrev()" class="rounded-md border border-gray-300 px-2.5 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-30" :aria-label="mode === 'week' ? 'Previous week' : 'Previous month'">&larr;</button>
-            <h3 class="min-w-[10rem] text-center text-base font-semibold text-gray-800" x-text="label()"></h3>
-            <button type="button" @click="move(1)" :disabled="!canNext()" class="rounded-md border border-gray-300 px-2.5 py-1 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-30" :aria-label="mode === 'week' ? 'Next week' : 'Next month'">&rarr;</button>
+            <button type="button" @click="move(-1)" :disabled="!canPrev()" class="rounded-md border border-gray-300 px-3.5 py-2 text-base text-gray-600 hover:bg-gray-50 disabled:opacity-30 sm:px-2.5 sm:py-1 sm:text-sm" :aria-label="mode === 'week' ? 'Previous week' : 'Previous month'">&larr;</button>
+            <h3 class="min-w-[9rem] text-center text-base font-semibold text-gray-800" x-text="label()"></h3>
+            <button type="button" @click="move(1)" :disabled="!canNext()" class="rounded-md border border-gray-300 px-3.5 py-2 text-base text-gray-600 hover:bg-gray-50 disabled:opacity-30 sm:px-2.5 sm:py-1 sm:text-sm" :aria-label="mode === 'week' ? 'Next week' : 'Next month'">&rarr;</button>
             <div class="ml-2 inline-flex rounded-md bg-gray-100 p-0.5 text-xs font-medium">
-                <button type="button" @click="setMode('month')" class="rounded px-2.5 py-1 transition-colors" :class="mode === 'month' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'">Month</button>
-                <button type="button" @click="setMode('week')" class="rounded px-2.5 py-1 transition-colors" :class="mode === 'week' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'">Week</button>
+                <button type="button" @click="setMode('month')" class="rounded px-3 py-2 transition-colors sm:px-2.5 sm:py-1" :class="mode === 'month' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'">Month</button>
+                <button type="button" @click="setMode('week')" class="rounded px-3 py-2 transition-colors sm:px-2.5 sm:py-1" :class="mode === 'week' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'">Week</button>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-600">
