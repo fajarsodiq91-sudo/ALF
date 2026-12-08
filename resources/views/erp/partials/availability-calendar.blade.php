@@ -20,14 +20,23 @@
         const now = new Date();
         const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
         const monday = d => addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay() + 6) % 7));
+        // After blocking or freeing a time the page reloads: reopen the calendar on the day that was being edited.
+        const returnTo = (() => {
+            try {
+                const value = sessionStorage.getItem('erp.calendarReturnTo');
+                sessionStorage.removeItem('erp.calendarReturnTo');
+                return /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? new Date(value + 'T00:00:00') : null;
+            } catch (e) { return null; }
+        })();
+        const start = returnTo || now;
 
         return {
-            booked, blocks, manage, details, cursor: new Date(now.getFullYear(), now.getMonth(), 1), today: iso(now), months: 6,
+            booked, blocks, manage, details, cursor: new Date(start.getFullYear(), start.getMonth(), 1), today: iso(now), months: 6,
             pending: null,
             viewing: null,
             mode: (() => { try { return localStorage.getItem('erp.calendarMode') === 'week' ? 'week' : 'month'; } catch (e) { return 'month'; } })(),
-            weekStart: monday(now),
-            selected: iso(now),
+            weekStart: monday(start),
+            selected: iso(start),
 
             setMode(m) {
                 this.mode = m;
@@ -247,7 +256,7 @@
     @if ($manage)
         <div x-show="pending" x-cloak @keydown.escape.window="cancel()" @click.self="cancel()" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <template x-if="pending">
-                <form method="POST" :action="pending.block ? @js($blockUrl) : @js($unblockUrl).replace('__ID__', pending.id)" class="w-full max-w-sm space-y-4 rounded-xl bg-white p-5 shadow-2xl">
+                <form method="POST" @submit="try { sessionStorage.setItem('erp.calendarReturnTo', pending.day.iso); } catch (e) {}" :action="pending.block ? @js($blockUrl) : @js($unblockUrl).replace('__ID__', pending.id)" class="w-full max-w-sm space-y-4 rounded-xl bg-white p-5 shadow-2xl">
                     @csrf
                     <input type="hidden" name="_method" :value="pending.block ? 'POST' : 'DELETE'">
                     <input type="hidden" name="date" :value="pending.day.iso">
