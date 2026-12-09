@@ -5,7 +5,6 @@ use App\Http\Middleware\EnsurePortalPasswordChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserPasswordChanged;
 use App\Http\Middleware\PortalReadOnlyInPreview;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,10 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withSchedule(function (Schedule $schedule): void {
-        // Runs daily and is idempotent per account per month, so a missed run on the 1st is caught up the next day.
-        $schedule->command('finance:charge-bank-admin-fees')->dailyAt('01:00');
-    })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->appendToGroup('web', EnsureUserIsActive::class);
         $middleware->appendToGroup('web', EnsureUserPasswordChanged::class);
